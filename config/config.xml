@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<clickhouse>
+  <http_port>8123</http_port>
+  <tcp_port>9000</tcp_port>
+  <interserver_http_port>9009</interserver_http_port>
+  <listen_host>0.0.0.0</listen_host>
+  <interserver_http_host>0.0.0.0</interserver_http_host>
+  <path>/var/lib/clickhouse/</path>
+  <tmp_path>/var/lib/clickhouse/tmp/</tmp_path>
+  <user_files_path>/var/lib/clickhouse/user_files/</user_files_path>
+  <format_schema_path>/var/lib/clickhouse/format_schemas/</format_schema_path>
+  <logger>
+    <level>information</level>
+    <log>/var/log/clickhouse-server/clickhouse-server.log</log>
+    <errorlog>/var/log/clickhouse-server/clickhouse-server.err.log</errorlog>
+    <size>100M</size>
+    <count>3</count>
+    <console>1</console>
+  </logger>
+  <zookeeper><node><host>zookeeper</host><port>2181</port></node></zookeeper>
+  <remote_servers>
+    <cluster_3shards_1replica>
+      <shard><replica><host>clickhouse-1</host><port>9000</port></replica></shard>
+      <shard><replica><host>clickhouse-2</host><port>9000</port></replica></shard>
+      <shard><replica><host>clickhouse-3</host><port>9000</port></replica></shard>
+    </cluster_3shards_1replica>
+  </remote_servers>
+  <distributed_ddl><path>/clickhouse/task_queue/ddl</path></distributed_ddl>
+  <default_profile>default</default_profile>
+  <default_database>default</default_database>
+  
+  <!-- Пользователи и профили ВНУТРИ config.xml -->
+  <profiles>
+    <default>
+      <max_memory_usage>10000000000</max_memory_usage>
+      <use_uncompressed_cache>0</use_uncompressed_cache>
+      <load_balancing>random</load_balancing>
+      <readonly>0</readonly>
+    </default>
+  </profiles>
+  <users>
+    <default>
+      <password></password>
+      <networks><ip>::/0</ip></networks>
+      <profile>default</profile>
+      <quota>default</quota>
+      <access_management>1</access_management>
+    </default>
+  </users>
+  <quotas>
+    <default>
+      <interval><duration>3600</duration><queries>0</queries><errors>0</errors></interval>
+    </default>
+  </quotas>
+</clickhouse>

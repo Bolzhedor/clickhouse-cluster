@@ -1,0 +1,1 @@
+<?xml version="1.0"?><clickhouse><macros><shard from_env="SHARD_NUM"/><replica from_env="REPLICA_NUM"/></macros></clickhouse>

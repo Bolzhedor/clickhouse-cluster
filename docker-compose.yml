@@ -1,0 +1,113 @@
+services:
+  zookeeper:
+    image: zookeeper:3.8
+    container_name: ch_zookeeper
+    restart: always
+    networks:
+      - clickhouse_net
+    volumes:
+      - "zk_:/var/lib/zookeeper/data"
+    environment:
+      - ZOO_4LW_COMMANDS_WHITELIST=ruok,conf,stat
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  clickhouse-1:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: ch_node_1
+    hostname: clickhouse-1
+    restart: always
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    networks:
+      - clickhouse_net
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - ./config/config.xml:/etc/clickhouse-server/config.xml:ro
+      - ./config/macros.xml:/etc/clickhouse-server/config.d/macros.xml:ro
+      - ch_data_1:/var/lib/clickhouse
+    environment:
+      - SHARD_NUM=1
+      - REPLICA_NUM=1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8123/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  clickhouse-2:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: ch_node_2
+    hostname: clickhouse-2
+    restart: always
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    networks:
+      - clickhouse_net
+    volumes:
+      - ./config/config.xml:/etc/clickhouse-server/config.xml:ro
+      - ./config/macros.xml:/etc/clickhouse-server/config.d/macros.xml:ro
+      - ch_data_2:/var/lib/clickhouse
+    environment:
+      - SHARD_NUM=1
+      - REPLICA_NUM=2
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8123/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  clickhouse-3:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: ch_node_3
+    hostname: clickhouse-3
+    restart: always
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    networks:
+      - clickhouse_net
+    volumes:
+      - ./config/config.xml:/etc/clickhouse-server/config.xml:ro
+      - ./config/macros.xml:/etc/clickhouse-server/config.d/macros.xml:ro
+      - ch_data_3:/var/lib/clickhouse
+    environment:
+      - SHARD_NUM=1
+      - REPLICA_NUM=3
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8123/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+networks:
+  clickhouse_net:
+    driver: bridge
+
+volumes:
+  zk_:
+  ch_data_1:
+  ch_data_2:
+  ch_data_3:
