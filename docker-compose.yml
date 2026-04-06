@@ -31,6 +31,7 @@ services:
     volumes:
       - ./config/config.xml:/etc/clickhouse-server/config.xml:ro
       - ./config/macros.xml:/etc/clickhouse-server/config.d/macros.xml:ro
+      - ./config/config.d/prometheus.xml:/etc/clickhouse-server/config.d/prometheus.xml:ro
       - ch_data_1:/var/lib/clickhouse
     environment:
       - SHARD_NUM=1
@@ -59,7 +60,8 @@ services:
     volumes:
       - ./config/config.xml:/etc/clickhouse-server/config.xml:ro
       - ./config/macros.xml:/etc/clickhouse-server/config.d/macros.xml:ro
-      - ch_data_2:/var/lib/clickhouse
+      - ./config/config.d/prometheus.xml:/etc/clickhouse-server/config.d/prometheus.xml:ro
+      - ch_data_2:/var/lib/clickhouse  # ← исправлено: убран лишний пробел перед "-"
     environment:
       - SHARD_NUM=1
       - REPLICA_NUM=2
@@ -87,6 +89,7 @@ services:
     volumes:
       - ./config/config.xml:/etc/clickhouse-server/config.xml:ro
       - ./config/macros.xml:/etc/clickhouse-server/config.d/macros.xml:ro
+      - ./config/config.d/prometheus.xml:/etc/clickhouse-server/config.d/prometheus.xml:ro
       - ch_data_3:/var/lib/clickhouse
     environment:
       - SHARD_NUM=1
